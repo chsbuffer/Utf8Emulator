@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>LEProc</RootNamespace>
+	<RuntimeIdentifiers>win-x64;win-x86</RuntimeIdentifiers>
+    <Platforms>x86;x64</Platforms>
+    <PlatformTarget>$(Platform)</PlatformTarget>
+    <OutputPath>..\out\$(Configuration)\</OutputPath>
+	<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Platform)'=='x86'">
+    <AssemblyName>LEProc32</AssemblyName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Platform)'=='x64'">
+    <AssemblyName>LEProc64</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="LRHookx32.dll" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="LRHookx64.dll" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

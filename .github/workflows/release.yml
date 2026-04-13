@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.x
+
+      - name: Build x64
+        run: dotnet build LEProc/LEProc.csproj -c Release -p:Platform=x64
+
+      - name: Build x86
+        run: dotnet build LEProc/LEProc.csproj -c Release -p:Platform=x86
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $out = "out/Release"
+          $pkg = "Utf8Emulator-${{ github.ref_name }}"
+          New-Item -ItemType Directory -Path $pkg | Out-Null
+
+          $files = @(
+            "LEProc32.exe", "LEProc32.exe.config",
+            "LEProc64.exe", "LEProc64.exe.config",
+            "LRHookx32.dll", "LRHookx64.dll"
+          )
+          foreach ($f in $files) {
+            Copy-Item "$out/$f" $pkg/
+          }
+
+          Compress-Archive -Path "$pkg/*" -DestinationPath "$pkg.zip"
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Utf8Emulator-${{ github.ref_name }}.zip
+          generate_release_notes: true
